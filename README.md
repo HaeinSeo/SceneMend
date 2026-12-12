@@ -295,31 +295,31 @@ See [docs/dataset_report.md](docs/dataset_report.md) for the data folder layout.
 R="bash scripts/run.sh python"
 
 # Corrupt → diagnose → selective repair (figures, videos, PLY)
-$R scripts/05_demo_repair.py --dataset 7scenes --scene redkitchen --type stale
+scripts/05_demo_repair.py --dataset 7scenes --scene redkitchen --type stale
 
 # 3DGS memory repair
-$R scripts/09_gaussian_repair.py --scenes nrgbd:breakfast_room --types stale
+scripts/09_gaussian_repair.py --scenes nrgbd:breakfast_room --types stale
 
 # Interactive 3D viewer in the browser
-$R scripts/12_export_interactive.py --dataset 7scenes --scene redkitchen --type stale
+scripts/12_export_interactive.py --dataset 7scenes --scene redkitchen --type stale
 ```
 
 ## 🔁 Reproducing Experiments
 
 | Experiment | Command |
 |---|---|
-| Corruption benchmark, all compared methods | `$R scripts/07_run_benchmark.py` |
-| Vulnerability to observation error | `$R scripts/40_observer_error_falsification.py` |
-| Observer correction | `$R scripts/41_observer_scene_factorization.py --dataset nrgbd --scenes breakfast_room,green_room` |
-| Isolating the contribution of diagnosis | `$R scripts/43_diagnosis_matters.py --dataset nrgbd --scenes breakfast_room,green_room` |
-| Selecting the verification coefficient (development scenes) | `$R scripts/50_tune_verification.py` |
+| Corruption benchmark, all compared methods | `scripts/07_run_benchmark.py` |
+| Vulnerability to observation error | `scripts/40_observer_error_falsification.py` |
+| Observer correction | `scripts/41_observer_scene_factorization.py --dataset nrgbd --scenes breakfast_room,green_room` |
+| Isolating the contribution of diagnosis | `scripts/43_diagnosis_matters.py --dataset nrgbd --scenes breakfast_room,green_room` |
+| Selecting the verification coefficient (development scenes) | `scripts/50_tune_verification.py` |
 | Independent-view verification, all 6 datasets | `bash scripts/run.sh bash scripts/run_verified_revision.sh` |
-| Independent-view verification, one dataset | `$R scripts/48_verified_revision.py --dataset nrgbd --scenes breakfast_room,green_room --adaptive-k 6` |
-| Per-dataset figures and videos | `bash scripts/run.sh bash scripts/run_verified_figures.sh` |
-| Acceptance-coefficient sweep, all datasets | `bash scripts/run.sh bash scripts/run_margin_sweep.sh` |
-| Statistical tests and README sweep tables | `$R scripts/54_verified_statistics.py --readme` |
-| Dataset gallery, overall summary | `$R scripts/51_dataset_gallery.py`, `$R scripts/52_verified_summary.py` |
-| Paper figures | `$R scripts/13_paper_figures.py` |
+| Independent-view verification, one dataset | `scripts/48_verified_revision.py --dataset nrgbd --scenes breakfast_room,green_room --adaptive-k 6` |
+| Per-dataset figures and videos | `scripts/run.sh bash scripts/run_verified_figures.sh` |
+| Acceptance-coefficient sweep, all datasets | `scripts/run.sh bash scripts/run_margin_sweep.sh` |
+| Statistical tests and README sweep tables | `scripts/54_verified_statistics.py --readme` |
+| Dataset gallery, overall summary | `scripts/51_dataset_gallery.py`, `$R scripts/52_verified_summary.py` |
+| Paper figures | `scripts/13_paper_figures.py` |
 
 ## 📁 Code Layout
 
