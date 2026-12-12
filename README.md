@@ -174,23 +174,8 @@ Paired comparison at k = 6 (mean per-condition difference, scene-level bootstrap
 
 ## ⚙️ How It Works
 
-```
-New observation (RGB-D + pose)        Scene memory M(t-1)
-        │                                      │
-        └──────────────┬───────────────────────┘
-                       ▼
-        Observer correction   If the whole frame is misaligned together, treat it as pose error and remove it first
-                       ▼
-        Evidence extraction   Signed free-space residual: seen through, or occluded?
-                       ▼
-        State diagnosis       VALID · NEW · UNCERTAIN · STALE
-                       ▼
-        Evidence gating       Only elements with evidence accumulated over several frames become revision targets
-                       ▼
-        Preserving update     A preservation term keeps healthy structure from moving
-                       ▼
-                  Scene memory M(t)
-```
+<p align="center"><img src="docs/assets/framework.png" width="100%" alt="SceneMend overall framework"></p>
+<p align="center"><sub>Each revisit frame (RGB-D + pose) is compared against the persistent memory M(t−1). Observer correction removes whole-frame pose error first (offline); evidence extraction computes the signed free-space residual; diagnosis assigns VALID · NEW · UNCERTAIN · STALE; evidence is accumulated over frames and only gated elements are revised with a preservation term, giving M(t). After the stream, CEVR certifies each proposed revision block from independent views. The same decisions drive an optional 3DGS backend.</sub></p>
 
 <p align="center">
   <img src="docs/assets/repair_stages.gif" width="62%" alt="Corrupted memory, diagnosed states, repair actions, repaired memory">
