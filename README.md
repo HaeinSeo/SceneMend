@@ -1,4 +1,4 @@
-<h1 align="center">SceneMend</h1>
+<h1 align="center">🖼️SceneMend🖼️</h1>
 <p align="center"><b>Evidence-Gated Revision of Persistent 3D Scene Memory</b><br>
 A 3D scene memory that fixes only what is wrong and leaves what is right untouched</p>
 
