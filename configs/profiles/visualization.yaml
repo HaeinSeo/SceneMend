@@ -1,0 +1,3 @@
+# Profile for high-quality visualization (denser memory, longer 3DGS optimization)
+memory: {voxel_size: 0.012, stride: 1}
+gaussian: {voxel_size: 0.01, max_gaussians: 900000, init_stride: 1, init_iters: 4000, repair_iters: 800}

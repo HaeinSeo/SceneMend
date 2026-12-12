@@ -1,0 +1,4 @@
+# Profile for quantitative evaluation
+vggt: {num_frames: 16}
+memory: {voxel_size: 0.02, stride: 2}
+gaussian: {max_gaussians: 600000, init_iters: 2000, repair_iters: 500}

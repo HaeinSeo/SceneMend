@@ -1,0 +1,27 @@
+# PyTorch is installed separately to match the CUDA build (see scripts/setup_env.sh).
+#   pip install torch torchvision --index-url https://download.pytorch.org/whl/cu128
+numpy
+scipy
+opencv-python-headless
+pillow
+imageio
+imageio-ffmpeg
+matplotlib
+open3d
+plotly
+pyyaml
+tqdm
+scikit-learn
+scikit-image
+lpips
+einops
+huggingface_hub
+safetensors
+plyfile
+trimesh
+pandas
+pytest
+gsplat
+# VGGT (official code): pip install "git+https://github.com/facebookresearch/vggt.git"
+# Optional: export Rerun viewer recordings (.rrd) -- scripts/12_export_interactive.py --rerun
+# rerun-sdk   (requires numpy>=2 -- in the current environment (numpy 1.26) it installs but fails at runtime)

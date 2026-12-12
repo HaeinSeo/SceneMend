@@ -1,0 +1,4 @@
+# Default recommended profile for 12GB VRAM
+vggt: {num_frames: 12, dtype: bf16}
+memory: {voxel_size: 0.02, stride: 2, max_points: 2000000}
+gaussian: {voxel_size: 0.02, max_gaussians: 300000, init_stride: 2, init_iters: 1200, repair_iters: 400}

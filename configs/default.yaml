@@ -1,0 +1,127 @@
+# SceneMend default config. Overridden by profiles (configs/profiles/*.yaml) and command-line key=value.
+# All distances are in meters; coordinate frame is the OpenCV camera convention + camera-to-world (T_wc).
+seed: 0
+device: cuda
+data_root: data                     # dataset root; override with the SCENEMEND_DATA_ROOT environment variable
+output_root: outputs
+
+data:
+  image_scale: 1.0          # input resolution scale (0.5 to save memory)
+  max_depth: 6.0            # sensor depth beyond this is invalidated (too noisy)
+
+# ---------------------------------------------------------------- Module A: VGGT
+vggt:
+  weights: facebook/VGGT-1B
+  num_frames: 16            # frames fed per batch (16-24 recommended on 12GB)
+  image_size: 518
+  dtype: bf16               # bf16 | fp16 | fp32
+  conf_percentile: 20       # pixels in the bottom N% confidence are invalidated
+  cache_dir: outputs/cache/vggt
+
+# ---------------------------------------------------------------- Scene Memory
+memory:
+  voxel_size: 0.02          # point memory resolution
+  region_size: 0.25         # Spatial Region ID block size
+  stride: 2                 # observation pixel subsampling stride
+  max_points: 3000000
+
+# ---------------------------------------------------------------- Module B: Diagnosis
+diagnosis:
+  # thresholds grow with depth noise sigma(z)=a+b(z-z0)^2: tau(z) = max(tau_min, k*sigma(z))
+  noise_a: 0.0012
+  noise_b: 0.0019
+  tau_valid_min: 0.03       # within this, consistent with the observation (VALID)
+  tau_valid_k: 4.0
+  tau_refine: 0.15          # discrepancies within this are small errors (REFINE targets); beyond, interpreted as occlusion/seen-through
+  window: 2                 # neighborhood pixel radius for residuals (robust to pose noise and edges)
+  min_cos_angle: 0.15       # observation confidence drops when the view-normal angle is too oblique
+  edge_rel_thresh: 0.04
+  self_occlusion: true      # a back face (normal facing away from the camera) behind the observed surface is treated as self-occlusion, not a 'small error'
+  backface_cos: 0.0         # back face if n.v is below this value
+  explained_occlusion: false  # explained occlusion rule (Ablation J): points behind a consistent surface are treated as occluded, not erroneous
+  pose_unc_k: 2.0           # observer uncertainty marginalization: multiple of the pose uncertainty std added to the threshold (active only when pose_cov is given)
+  self_calibrate: false     # per-frame self-calibrated threshold (Ablation I)
+  calib_k: 3.0              # scale = clamp(k * median|r| / tau_valid_min, 1, calib_max)
+  calib_max: 2.5
+  coherence: true           # use spatial coherence evidence (B5/B6; Ablation G)
+  coherence_cell: 0.12      # block size for measuring coherence (m)
+  coherence_low: 0.35       # below this, an 'isolated small discrepancy' = noise
+  coherence_floor: 0.5      # coherence at or below this does not increase the weight
+  coherence_gain: 1.0       # evidence weight multiplier for coherent discrepancies: 1 + gain*c
+  feature_groups: [geometry, visibility, observation, memory]   # Ablation A
+  mode: rule                # rule | learned
+  checkpoint: outputs/checkpoints/diagnosis.pt
+
+# ---------------------------------------------------------------- Module C: Repair
+repair:
+  policy: rule              # rule | learned
+  evidence_threshold: 1.5   # REPLACE/INSERT confirmed only when cumulative evidence reaches this value (Ablation E)
+  evidence_ratio: 0.55      # lower bound on violation evidence / (violation + agreement)
+  evidence_decay: 0.9       # decay of past evidence per frame
+  refine_gate: 1.0          # cumulative evidence required for REFINE = refine_gate x evidence_threshold
+  refine_min_conf: 0.4      # minimum confidence of the current observation pixel to run REFINE
+  evidence_pooling: false   # share violation evidence within coherent blocks (Coherent Evidence Pooling)
+  pool_min_coherence: 0.7
+  pool_quantile: 0.75
+  insert_threshold: 1.0     # cumulative agreement evidence that promotes a tentative inserted point to stable (theta_E is used if larger than theta_E)
+  insert_min_conf: 0.4      # minimum confidence of an insertion candidate observation
+  tentative_ttl: 8          # a tentative point is discarded if not re-confirmed within this many frames
+  checkpoint: outputs/checkpoints/repair.pt
+
+# ---------------------------------------------------------------- Module D: Update
+update:
+  lambda_pres: 8.0          # preservation weight lambda_pres (1 = standard fusion, 0 = no preservation term; Ablation D)
+  max_weight: 20.0          # fusion weight cap
+  register: false           # observation registration correction (Observer-Error Compensation). Reduces URR on TUM but hurts dynamic scenes (Bonn), so off by default (Ablation H)
+  register_max_shift: 0.04  # correction bound (median shift, m)
+  register_max_rot_deg: 2.0
+  register_min_inlier: 0.0  # no correction if the inlier ratio after the first registration is below this (scene change, dynamic objects)
+  rigid_refine: false       # perform REFINE as a per-region rigid transform. Off by default since no benefit was confirmed -- Ablation H       # perform REFINE as a per-region rigid transform -- B6, Ablation I
+  rigid_cell: 0.25          # rigid correction block size (m)
+  dedup: true               # no duplicate insertion near existing VALID geometry
+
+# ---------------------------------------------------------------- Corruption Benchmark
+corruption:
+  types: [drift, missing, stale, incorrect_depth, spurious, object_move, occlusion]
+  severities: [1, 2, 3]
+  region_radius: [0.25, 0.4, 0.6]       # corruption region radius (per severity)
+  drift_shift: [0.04, 0.08, 0.14]       # translation magnitude (m)
+  drift_rot_deg: [1.0, 2.5, 5.0]
+  depth_scale_err: [0.03, 0.06, 0.10]   # depth scale error along the original viewing ray
+  spurious_points: [1500, 4000, 9000]
+  num_regions: [1, 2, 3]
+
+# ---------------------------------------------------------------- Evaluation
+eval:
+  fscore_thresholds: [0.02, 0.05]
+  repair_dist: 0.05         # RSR: distance delta_r for judging a successful recovery
+  move_eps: 0.02            # URR: a healthy point moving more than this counts as an 'unnecessary revision'
+  pe_cap: 0.10              # PE: displacement cap assigned to deleted healthy points
+
+# ---------------------------------------------------------------- 3DGS
+gaussian:
+  voxel_size: 0.015         # memory resolution used in 3DGS experiments (replaces memory.voxel_size)
+  max_gaussians: 600000
+  suspect_evidence: 0.3     # Gaussians with at least this much accumulated discrepancy evidence are not frozen but left to photometric optimization
+  # ---- photometric evidence gate (scenemend/gaussian/photometric.py). Renders the current memory from the new view and compares with the new image ----
+  photo_gate: false         # true: only Gaussians with photometric violation evidence are subject to structural actions/optimization (the rest are KEEP + fully frozen)
+  photo_tau: 0.08           # unexplained pixel threshold: window-mean photometric loss (1-lambda_ssim)*L1 + lambda_ssim*(1-SSIM) [color units 0-1]
+  photo_window: 4           # error averaging window radius [px] (window size 2w+1)
+  photo_min_contrib: 0.5    # minimum compositing contribution sum_p T*alpha to count as 'visible' in a view [px]
+  photo_viol_frac: 0.5      # a view votes VIOLATE if at least this fraction of its contribution falls on unexplained pixels
+  photo_min_views: 2        # number k of VIOLATE views required for a strong verdict
+  photo_ratio: 0.5          # VIOLATE / (VIOLATE + AGREE) view ratio required for a strong verdict
+  photo_suspect: false      # true: even without geometric evidence, photometric strong promotes to 'suspect' (unfrozen)
+  init_stride: 2            # pixel stride for RGB-D initialization
+  render_scale: 1.0
+  init_iters: 1500          # initial scene optimization iterations
+  repair_iters: 400         # repair (local optimization) iterations -- same budget for all compared methods
+  lr_means: 0.00016
+  lr_scales: 0.005
+  lr_quats: 0.001
+  lr_opacities: 0.05
+  lr_colors: 0.0025
+  lambda_ssim: 0.2
+  lambda_depth: 0.5
+  lambda_pres: 1.0
+  sh_degree: 0

@@ -1,0 +1,5 @@
+# Profile for checking functionality only on minimal data (finishes within tens of seconds)
+data: {image_scale: 0.5}
+vggt: {num_frames: 4}
+memory: {voxel_size: 0.04, stride: 4}
+gaussian: {voxel_size: 0.04, max_gaussians: 60000, init_stride: 4, init_iters: 150, repair_iters: 60}

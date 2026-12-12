@@ -1,0 +1,66 @@
+# Run artifacts (reproducible). Only the figures referenced by README.md / docs/ are tracked.
+outputs/*
+!outputs/figures/
+outputs/figures/*
+!outputs/figures/paper/
+outputs/figures/paper/*
+!outputs/figures/paper/teaser.png
+!outputs/figures/paper/pareto_rsr_urr.png
+!outputs/figures/paper/datasets_grid.png
+!outputs/figures/paper/evidence_maps_3d.png
+!outputs/figures/paper/occlusion_strip.png
+!outputs/figures/paper/failure_case.png
+!outputs/figures/paper/gaussian_gallery.png
+!outputs/figures/paper/clsplats_fair.png
+!outputs/figures/report/
+outputs/figures/report/*
+!outputs/figures/report/ablation_preservation.png
+!outputs/figures/report/ablation_preservation_pe.png
+!outputs/figures/report/ablation_threshold.png
+!outputs/figures/report/baselines.png
+!outputs/figures/report/confusion_scenemend.png
+!outputs/figures/report/confusion_scenemend_learned_diag.png
+!outputs/figures/gaussian/
+outputs/figures/gaussian/*
+!outputs/figures/gaussian/gaussian_summary.png
+
+# README assets not referenced anywhere
+docs/assets/cevr_orbit.gif
+docs/assets/cevr_panels.png
+docs/assets/frontier_7scenes.png
+docs/assets/frontier_nrgbd.png
+
+# Internal working notes (not part of the public release)
+docs/_ref/
+docs/README_v1.md
+docs/implementation_status.md
+docs/research_analysis.md
+reports/
+research/
+
+# Python / tooling
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+*.egg-info/
+.venv/
+.vscode/
+.idea/
+.claude/
+.ipynb_checkpoints/
+.DS_Store
+Thumbs.db
+*.log
+nohup.out
+.env
+
+# Weights and large artifacts
+*.pt
+*.pth
+*.safetensors
+*.ply
+*.mp4
+*.rrd
+*.woff2
